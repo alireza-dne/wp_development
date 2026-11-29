@@ -16,6 +16,15 @@ $homeBanners = new WP_Query($args);
 
 <div class="col-30">
     <div class="sidebar-wrap">
+        <?php
+        dynamic_sidebar('single-post');
+
+        ?>
+    </div>
+</div>
+
+<!-- <div class="col-30">
+    <div class="sidebar-wrap">
         <div class="sidebar-widget">
             <div class="sidebar-search">
                 <form action="blog-3.html#">
@@ -180,4 +189,4 @@ $homeBanners = new WP_Query($args);
             </div>
         </div>
     </div>
-</div>
+</div> -->
