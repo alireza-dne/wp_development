@@ -5,3 +5,19 @@ h1{
     padding: 5rem;
 }
 
+
+
+
+/* contact-us form css */
+.form-message {
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.form-message.success {
+    color: #198754;
+}
+
+.form-message.error {
+    color: #dc3545;
+}

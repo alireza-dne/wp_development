@@ -92,27 +92,43 @@ $editors = new WP_User_Query($args);
                 <div class="col-lg-6">
                     <div class="contact-form">
                         <p><?= get_the_content() ?></p>
-                        <form id="contact-form" action="<?= ASSET . "zaira/assets/" ?>mail.php" method="POST">
+
+                        <form id="contact-form" action="" method="POST">
+
+                            <?php wp_nonce_field('cy_submit_message', 'nonce'); ?>
+
+                            <div class="form-message" role="status" aria-live="polite"></div>
+
                             <div class="row">
+
                                 <div class="col-md-6">
                                     <div class="form-grp">
-                                        <input type="text" name="name" placeholder="نام*">
+                                        <input type="text" name="name" placeholder="نام *" required>
                                     </div>
                                 </div>
+
                                 <div class="col-md-6">
                                     <div class="form-grp">
-                                        <input type="email" name="email" placeholder="پست الکترونیک*">
+                                        <input type="email" name="email" placeholder="پست الکترونیک *" required>
                                     </div>
                                 </div>
+
                             </div>
+
                             <div class="form-grp">
-                                <input type="number" name="phone" placeholder="تلفن*">
+                                <input type="tel" name="phone" placeholder="تلفن *" required>
                             </div>
+
                             <div class="form-grp">
-                                <textarea name="message" placeholder="پیام*"></textarea>
+                                <textarea name="message" placeholder="پیام *" required></textarea>
                             </div>
-                            <button type="submit" class="btn btn-two">اکنون ارسال کنید</button>
+
+                            <button type="submit" class="btn btn-two">
+                                اکنون ارسال کنید
+                            </button>
+
                         </form>
+
                         <p class="ajax-response mb-0"></p>
                     </div>
                 </div>

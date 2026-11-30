@@ -1,48 +1,73 @@
-$(function() {
 
-	// Get the form.
-	var form = $('#contact-form');
+jQuery(function ($) {
 
-	// Get the messages div.
-	var formMessages = $('.ajax-response');
+    $('#contact-form').on('submit', function (e) {
 
-	// Set up an event listener for the contact form.
-	$(form).submit(function(e) {
-		// Stop the browser from submitting the form.
-		e.preventDefault();
+        e.preventDefault();
 
-		// Serialize the form data.
-		var formData = $(form).serialize();
+        const form = $(this);
+        const button = form.find('button[type="submit"]');
+        const messageBox = form.find('.form-message');
 
-		// Submit the form using AJAX.
-		$.ajax({
-			type: 'POST',
-			url: $(form).attr('action'),
-			data: formData
-		})
-		.done(function(response) {
-			// Make sure that the formMessages div has the 'success' class.
-			$(formMessages).removeClass('error');
-			$(formMessages).addClass('success');
+        const originalText = button.text();
 
-			// Set the message text.
-			$(formMessages).text(response);
+        $.ajax({
+            url: cyContactAjax.ajax_url,
+            type: 'POST',
+            dataType: 'json',
 
-			// Clear the form.
-			$('#contact-form input,#contact-form textarea').val('');
-		})
-		.fail(function(data) {
-			// Make sure that the formMessages div has the 'error' class.
-			$(formMessages).removeClass('success');
-			$(formMessages).addClass('error');
+            data: form.serialize() + '&action=cy_submit_message',
 
-			// Set the message text.
-			if (data.responseText !== '') {
-				$(formMessages).text(data.responseText);
-			} else {
-				$(formMessages).text('Oops! An error occured and your message could not be sent.');
-			}
-		});
-	});
+            beforeSend: function () {
+
+                button.prop('disabled', true);
+                button.text('در حال ارسال...');
+
+                messageBox
+                    .removeClass('success error')
+                    .text('');
+            },
+
+            success: function (response) {
+
+                if (response.success) {
+
+                    messageBox
+                        .removeClass('error')
+                        .addClass('success')
+                        .text(response.data.message);
+
+                    form[0].reset();
+
+                } else {
+
+                    messageBox
+                        .removeClass('success')
+                        .addClass('error')
+                        .text(response.data.message);
+                }
+            },
+
+            error: function (xhr) {
+
+                const response = xhr.responseJSON;
+
+                const errorMessage = response?.data?.message
+                    || 'خطایی در ارسال اطلاعات رخ داد.';
+
+                messageBox
+                    .removeClass('success')
+                    .addClass('error')
+                    .text(errorMessage);
+            },
+
+            complete: function () {
+
+                button.prop('disabled', false);
+                button.text(originalText);
+            }
+        });
+
+    });
 
 });
