@@ -18,6 +18,7 @@
 
     <!-- trending-post-area -->
     <?php get_template_part('partials/index/index', 'trending-post-area') ?>
+    <!-- sidebar is here !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
 
     <!-- trending-post-area-end -->
 

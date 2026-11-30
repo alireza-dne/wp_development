@@ -28,8 +28,9 @@ $popularPosts =  new WP_Query($args2);
 
 <div class="col-30">
     <div class="sidebar-wrap">
+        <?php dynamic_sidebar('index') ?>
 
-        <div class="sidebar-widget sidebar-widget-two">
+        <!-- <div class="sidebar-widget sidebar-widget-two">
             <div class="widget-title mb-30">
                 <h6 class="title">مشترک و پیروان</h6>
                 <div class="section-title-line"></div>
@@ -169,6 +170,6 @@ $popularPosts =  new WP_Query($args2);
             <?php endif; ?>
 
 
-        </div>
+        </div> -->
     </div>
 </div>

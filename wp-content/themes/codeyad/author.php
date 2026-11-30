@@ -1,13 +1,3 @@
-<?php
-/*
-Template Name: اخبار
-*/ ?>
-
-
-
-
-
-
 <?php get_header() ?>
 <!-- main-area -->
 <main>

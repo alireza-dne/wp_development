@@ -16,6 +16,11 @@ function cyRegisterSidebar()
         'id' => 'single-post-id',
     ]);
 
+    register_sidebar([
+        'name' => 'index',
+        'id' => 'index-id',
+    ]);
+
     register_widget(SearchWidget::class);
     register_widget(HotCategoriesWidget::class);
     register_widget(RecentPostsWidget::class);
