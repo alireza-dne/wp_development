@@ -20,10 +20,25 @@
                         <div class="newsletter-social">
                             <h4 class="title">ما را دنبال کنید:</h4>
                             <ul class="list-wrap">
-                                <li><a href="index-3.html#"><i class="fab fa-facebook-f"></i></a></li>
-                                <li><a href="index-3.html#"><i class="fab fa-twitter"></i></a></li>
-                                <li><a href="index-3.html#"><i class="fab fa-instagram"></i></a></li>
-                                <li><a href="index-3.html#"><i class="fab fa-linkedin-in"></i></a></li>
+
+                                <?php
+                                $socials = get_option('cy_theme_socials', []);
+                                if (!empty($socials)) :
+                                    foreach ($socials as $social) :
+                                ?>
+                                        <li>
+                                            <a href="<?php echo esc_url($social['url']); ?>" target="_blank"
+                                                rel="noopener noreferrer">
+
+                                                <i class="<?php echo esc_attr($social['icon']); ?>"></i>
+                                            </a>
+                                        </li>
+                                <?php
+                                    endforeach;
+                                endif;
+                                ?>
+
+
                             </ul>
                         </div>
                     </div>

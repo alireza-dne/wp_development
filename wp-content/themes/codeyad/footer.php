@@ -7,8 +7,9 @@
                      <div class="col-lg-3 col-md-7">
                          <div class="footer-widget">
                              <div class="fw-logo">
-                                 <a href="index.html"><img src="<?= ASSET . 'zaira/assets/img/logo/w_logo.png' ?>"
-                                         alt=""></a>
+                                 <a href="index.html"><img
+                                         src="<?= esc_url(wp_get_attachment_image_url(get_option('cy_theme_general')['logo_id'] ?? 0, 'full') ?: ASSET . 'zaira/assets/img/logo/w_logo.png') ?>"
+                                         alt="logo"></a>
                              </div>
                              <div class="footer-content">
                                  <p>لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان

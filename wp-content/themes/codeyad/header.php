@@ -66,10 +66,24 @@
                             </div>
                             <div class="header-top-social">
                                 <ul class="list-wrap">
-                                    <li><a href="index-3.html#"><i class="fab fa-facebook-f"></i></a></li>
-                                    <li><a href="index-3.html#"><i class="fab fa-twitter"></i></a></li>
-                                    <li><a href="index-3.html#"><i class="fab fa-instagram"></i></a></li>
-                                    <li><a href="index-3.html#"><i class="fab fa-linkedin-in"></i></a></li>
+                                    <?php
+
+                                    $socials = get_option('cy_theme_socials', []);
+                                    if (!empty($socials)) :
+                                        foreach ($socials as $social) :
+                                    ?>
+                                            <li>
+                                                <a href="<?php echo esc_url($social['url']); ?>" target="_blank"
+                                                    rel="noopener noreferrer">
+
+                                                    <i class="<?php echo esc_attr($social['icon']); ?>"></i>
+                                                </a>
+                                            </li>
+                                    <?php
+                                        endforeach;
+                                    endif;
+
+                                    ?>
                                 </ul>
                             </div>
                         </div>
@@ -94,14 +108,17 @@
                         <div class="menu-wrap">
                             <nav class="menu-nav">
                                 <div class="logo">
-                                    <a href="<?= home_url() ?>"><img
-                                            src="<?= ASSET . 'zaira/assets/img/logo/logo.png' ?>" alt=""></a>
 
-                                    <!-- <?php echo $args['name']; ?> -->
+
+                                    <a href="<?= home_url() ?>"><img
+                                            src="<?= esc_url(wp_get_attachment_image_url(get_option('cy_theme_general')['logo_id'] ?? 0, 'full') ?: ASSET . 'zaira/assets/img/logo/w_logo.png') ?>"
+                                            alt="logo"></a>
+
                                 </div>
                                 <div class="logo d-none">
-                                    <a href="index.html"><img src="<?= ASSET . 'zaira/assets/img/logo/w_logo.png' ?>"
-                                            alt=""></a>
+                                    <a href="index.html"><img
+                                            src="<?= esc_url(wp_get_attachment_image_url(get_option('cy_theme_general')['logo_id'] ?? 0, 'full') ?: ASSET . 'zaira/assets/img/logo/w_logo.png') ?>"
+                                            alt="logo"></a>
                                 </div>
                                 <div class="navbar-wrap main-menu d-none d-lg-flex">
                                     <ul class="navigation">
@@ -161,11 +178,13 @@
                             <nav class="menu-box">
                                 <div class="close-btn"><i class="fas fa-times"></i></div>
                                 <div class="nav-logo">
-                                    <a href="index.html"><img src="<?= ASSET . 'zaira/assets/img/logo/logo.png' ?>"
+                                    <a href="index.html"><img
+                                            src="<?= esc_url(wp_get_attachment_image_url(get_option('cy_theme_general')['logo_id'] ?? 0, 'full') ?: ASSET . 'zaira/assets/img/logo/w_logo.png') ?>"
                                             alt="لوگو"></a>
                                 </div>
                                 <div class="nav-logo d-none">
-                                    <a href="index.html"><img src="<?= ASSET . 'zaira/assets/img/logo/w_logo.png' ?>"
+                                    <a href="index.html"><img
+                                            src="<?= esc_url(wp_get_attachment_image_url(get_option('cy_theme_general')['logo_id'] ?? 0, 'full') ?: ASSET . 'zaira/assets/img/logo/w_logo.png') ?>"
                                             alt="لوگو"></a>
                                 </div>
                                 <div class="mobile-search">
@@ -206,9 +225,11 @@
                 <div class="offCanvas-content">
                     <div class="offCanvas-logo logo">
                         <a href="index.html" class="logo-dark"><img
-                                src="<?= ASSET . 'zaira/assets/img/logo/logo.png' ?>" alt="لوگو"></a>
+                                src="<?= esc_url(wp_get_attachment_image_url(get_option('cy_theme_general')['logo_id'] ?? 0, 'full') ?: ASSET . 'zaira/assets/img/logo/w_logo.png') ?>"
+                                alt="لوگو"></a>
                         <a href="index.html" class="logo-light"><img
-                                src="<?= ASSET . 'zaira/assets/img/logo/w_logo.png' ?>" alt="لوگو"></a>
+                                src="<?= esc_url(wp_get_attachment_image_url(get_option('cy_theme_general')['logo_id'] ?? 0, 'full') ?: ASSET . 'zaira/assets/img/logo/w_logo.png') ?>"
+                                alt="لوگو"></a>
                     </div>
                     <p>لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است،
                         چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط </p>

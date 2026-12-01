@@ -80,19 +80,24 @@ class SocialLinksWidget extends WP_Widget
             <div class="sidebar-social-wrap">
                 <ul class="list-wrap">
 
-                    <?php foreach ($social_links as $social) : ?>
 
-                        <li>
-                            <a href="<?php echo esc_url($social['url']); ?>" target="_blank" rel="noopener noreferrer">
+                    <?php
+                    $socials = get_option('cy_theme_socials', []);
+                    if (!empty($socials)) :
+                        foreach ($socials as $social) :
+                    ?>
+                            <li>
+                                <a href="<?php echo esc_url($social['url']); ?>" target="_blank" rel="noopener noreferrer">
 
-                                <i class="<?php echo esc_attr($social['icon']); ?>"></i>
+                                    <i class="<?php echo esc_attr($social['icon']); ?>"></i>
+                                    <?php echo esc_html($social['name']); ?>
 
-                                <?php echo esc_html($social['label']); ?>
-
-                            </a>
-                        </li>
-
-                    <?php endforeach; ?>
+                                </a>
+                            </li>
+                    <?php
+                        endforeach;
+                    endif;
+                    ?>
 
                 </ul>
             </div>

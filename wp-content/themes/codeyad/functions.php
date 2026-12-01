@@ -12,3 +12,5 @@ require_once INC . 'category-image-metabox.php';
 require_once INC . 'add-comments.php';
 require_once INC . 'register-sidebar.php';
 require_once INC . 'message-from-contact.php';
+require_once INC . 'admin/MessagesAdmin.php';
+require_once INC . 'admin/ThemeSettings.php';

@@ -21,3 +21,39 @@ h1{
 .form-message.error {
     color: #dc3545;
 }
+
+
+
+
+
+
+/* theme settings css */
+    .cy-social-row {
+        display: flex;
+        align-items: end;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 15px;
+        margin-bottom: 15px;
+        background: #fff;
+        border: 1px solid #dcdcde;
+        border-radius: 5px;
+    }
+
+    .cy-social-row > div {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .cy-social-row label {
+        font-weight: 600;
+    }
+
+    .cy-social-row input {
+        min-width: 220px;
+    }
+
+    #cy-add-social {
+        margin-top: 5px;
+    }
