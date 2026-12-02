@@ -1,10 +1,3 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="معرفی قالب خبری ZAIRA؛ قالب اختصاصی وردپرس توسعه‌یافته بدون استفاده از Elementor">
-    <title>قالب خبری ZAIRA | معرفی پروژه</title>
     <style>
         :root {
             --accent: #00bade;
@@ -135,8 +128,6 @@
         }
     </style>
 
-</head>
-<body>
     <main class="container">
         <header class="hero">
             <span class="eyebrow">پروژه توسعه قالب وردپرس</span>
@@ -215,6 +206,3 @@
             قالب خبری ZAIRA · توسعه‌یافته با WordPress و PHP
         </footer>
     </main>
-
-</body>
-</html>
