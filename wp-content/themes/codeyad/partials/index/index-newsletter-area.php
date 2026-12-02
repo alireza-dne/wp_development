@@ -20,22 +20,29 @@
                         <div class="newsletter-social">
                             <h4 class="title">ما را دنبال کنید:</h4>
                             <ul class="list-wrap">
-
                                 <?php
-                                $socials = get_option('cy_theme_socials', []);
+                                $social_options = get_option('cy_theme_socials', []);
+                                $socials = $social_options['social_links'] ?? [];
                                 if (!empty($socials)) :
                                     foreach ($socials as $social) :
-                                ?>
-                                        <li>
-                                            <a href="<?php echo esc_url($social['url']); ?>" target="_blank"
-                                                rel="noopener noreferrer">
+                                        $icon = $social['icon_class'] ?? '';
+                                        $name = $social['name'] ?? '';
+                                        $url  = $social['url'] ?? '';
+                                        if (empty($icon) || empty($name) || empty($url)) {
+                                            continue;
+                                        }
 
-                                                <i class="<?php echo esc_attr($social['icon']); ?>"></i>
-                                            </a>
-                                        </li>
+                                ?>
+                                <li>
+                                    <a href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer">
+                                        <i class="<?php echo esc_attr($icon); ?>"></i>
+
+                                    </a>
+                                </li>
                                 <?php
                                     endforeach;
                                 endif;
+
                                 ?>
 
 

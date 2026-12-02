@@ -14,6 +14,14 @@ $args = [
 
 $editors = new WP_User_Query($args);
 
+
+$contact = get_option('cy_theme_contact', []);
+
+$address = $contact['address'] ?? '';
+$email   = $contact['email'] ?? '';
+$phone   = $contact['phone'] ?? '';
+$mobile  = $contact['mobile'] ?? '';
+
 // echo '<pre>';
 // var_dump($editors->get_results());
 // echo '</pre>';
@@ -55,7 +63,7 @@ $editors = new WP_User_Query($args);
                             </div>
                             <div class="content">
                                 <h5 class="title">محل</h5>
-                                <p>2118 تورنریج سیر.سیراکوز</p>
+                                <p><?php echo nl2br(esc_html($address)); ?></p>
                             </div>
                         </div>
                     </div>
@@ -66,7 +74,9 @@ $editors = new WP_User_Query($args);
                             </div>
                             <div class="content">
                                 <h5 class="title">پست الکترونیک</h5>
-                                <p>Info@ghoradimgmail.com</p>
+                                <p><a href="mailto:<?php echo esc_attr($email); ?>">
+                                        <?php echo esc_html($email); ?>
+                                    </a></p>
                             </div>
                         </div>
                     </div>
@@ -77,7 +87,14 @@ $editors = new WP_User_Query($args);
                             </div>
                             <div class="content">
                                 <h5 class="title">تلفن</h5>
-                                <p>+123 98598 000, +123 8855 2222</p>
+                                <p><a href="tel:<?php echo esc_attr($phone); ?>">
+                                        <?php echo esc_html($phone); ?>
+                                    </a>
+
+                                    <a href="tel:<?php echo esc_attr($mobile); ?>">
+                                        <?php echo esc_html($mobile); ?>
+                                    </a>
+                                </p>
                             </div>
                         </div>
                     </div>

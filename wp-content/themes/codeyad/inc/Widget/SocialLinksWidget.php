@@ -82,21 +82,29 @@ class SocialLinksWidget extends WP_Widget
 
 
                     <?php
-                    $socials = get_option('cy_theme_socials', []);
+                    $social_options = get_option('cy_theme_socials', []);
+                    $socials = $social_options['social_links'] ?? [];
                     if (!empty($socials)) :
                         foreach ($socials as $social) :
+                            $icon = $social['icon_class'] ?? '';
+                            $name = $social['name'] ?? '';
+                            $url  = $social['url'] ?? '';
+                            if (empty($icon) || empty($name) || empty($url)) {
+                                continue;
+                            }
+
                     ?>
                             <li>
-                                <a href="<?php echo esc_url($social['url']); ?>" target="_blank" rel="noopener noreferrer">
-
-                                    <i class="<?php echo esc_attr($social['icon']); ?>"></i>
-                                    <?php echo esc_html($social['name']); ?>
+                                <a href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer">
+                                    <i class="<?php echo esc_attr($icon); ?>"></i>
+                                    <?php echo esc_html($name); ?>
 
                                 </a>
                             </li>
                     <?php
                         endforeach;
                     endif;
+
                     ?>
 
                 </ul>

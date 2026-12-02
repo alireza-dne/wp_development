@@ -6,453 +6,331 @@ if (!defined('ABSPATH')) {
 
 class CY_Theme_Settings
 {
-    const PAGE_SLUG = 'cy-theme-settings';
-
     const GENERAL_OPTION = 'cy_theme_general';
     const SOCIAL_OPTION  = 'cy_theme_socials';
+    const CONTACT_OPTION = 'cy_theme_contact';
 
-    const GENERAL_GROUP = 'cy_theme_general_group';
-    const SOCIAL_GROUP  = 'cy_theme_social_group';
+    const TAB_GROUP = 'cy_theme_settings_tabs';
 
     public function __construct()
     {
-        add_action('admin_menu', [$this, 'register_menu']);
-
-        add_action('admin_init', [$this, 'register_settings']);
-
         add_action(
-            'admin_enqueue_scripts',
-            [$this, 'enqueue_assets']
-        );
-
-        add_filter(
-            'option_page_capability_' . self::GENERAL_GROUP,
-            [$this, 'settings_capability']
-        );
-
-        add_filter(
-            'option_page_capability_' . self::SOCIAL_GROUP,
-            [$this, 'settings_capability']
+            'cmb2_admin_init',
+            [$this, 'register_options_pages']
         );
     }
 
     /**
-     * ثبت منوی تنظیمات قالب
+     * ثبت صفحات تنظیمات
      */
-    public function register_menu()
+    public function register_options_pages()
     {
-        add_theme_page(
-            'تنظیمات قالب',
-            'تنظیمات قالب',
-            'edit_theme_options',
-            self::PAGE_SLUG,
-            [$this, 'render_page']
-        );
-    }
+        /*
+        |--------------------------------------------------------------------------
+        | تب تنظیمات عمومی
+        |--------------------------------------------------------------------------
+        */
 
-    /**
-     * سطح دسترسی ذخیره تنظیمات
-     */
-    public function settings_capability()
-    {
-        return 'edit_theme_options';
-    }
+        $general = new_cmb2_box([
 
-    /**
-     * ثبت تنظیمات وردپرس
-     */
-    public function register_settings()
-    {
-        register_setting(
-            self::GENERAL_GROUP,
-            self::GENERAL_OPTION,
-            [
-                'type'              => 'array',
-                'sanitize_callback' => [$this, 'sanitize_general'],
-                'default'           => [],
-            ]
-        );
+            'id'           => 'cy_theme_general_page',
+            'title'        => 'تنظیمات قالب',
+            'menu_title'   => 'تنظیمات قالب',
 
-        register_setting(
-            self::SOCIAL_GROUP,
-            self::SOCIAL_OPTION,
-            [
-                'type'              => 'array',
-                'sanitize_callback' => [$this, 'sanitize_socials'],
-                'default'           => [],
-            ]
-        );
-    }
+            'object_types' => ['options-page'],
 
-    /**
-     * پاکسازی تنظیمات عمومی
-     */
-    public function sanitize_general($input)
-    {
-        if (!is_array($input)) {
-            return [];
-        }
+            'option_key'   => self::GENERAL_OPTION,
 
-        $logo_id = isset($input['logo_id'])
-            ? absint($input['logo_id'])
-            : 0;
+            'parent_slug'  => 'themes.php',
 
-        // فقط تصویر معتبر از کتابخانه رسانه پذیرفته شود
-        if (
-            $logo_id &&
-            (
-                get_post_type($logo_id) !== 'attachment' ||
-                !wp_attachment_is_image($logo_id)
-            )
-        ) {
-            $logo_id = 0;
-        }
+            'capability'   => 'edit_theme_options',
 
-        return [
-            'logo_id' => $logo_id,
-        ];
-    }
+            'tab_group'    => self::TAB_GROUP,
+            'tab_title'    => 'تنظیمات عمومی',
 
-    /**
-     * پاکسازی کلاس آیکون
-     */
-    private function sanitize_icon_class($icon)
-    {
-        $icon = is_string($icon) ? trim($icon) : '';
+            'display_cb'   => [$this, 'display_options_with_tabs'],
 
-        if ($icon === '') {
-            return '';
-        }
+            'save_button' => 'ذخیره تنظیمات',
 
-        $classes = preg_split('/\s+/', $icon);
+        ]);
 
-        $classes = array_map('sanitize_html_class', $classes);
+        // لوگوی اصلی سایت
+        $general->add_field([
 
-        $classes = array_filter($classes);
+            'name'        => 'لوگوی سایت',
+            'desc'        => 'لوگوی اصلی سایت را از کتابخانه رسانه انتخاب کنید.',
 
-        return implode(' ', $classes);
-    }
+            'id'          => 'logo',
 
-    /**
-     * پاکسازی شبکه های اجتماعی
-     */
-    public function sanitize_socials($input)
-    {
-        if (!is_array($input)) {
-            return [];
-        }
+            'type'        => 'file',
 
-        $socials = [];
-
-        foreach ($input as $item) {
-
-            if (!is_array($item)) {
-                continue;
-            }
-
-            $icon = $this->sanitize_icon_class(
-                $item['icon'] ?? ''
-            );
-
-            $name = sanitize_text_field(
-                $item['name'] ?? ''
-            );
-
-            $url = esc_url_raw(
-                $item['url'] ?? '',
-                ['http', 'https']
-            );
-
-            // فقط ردیف های کامل ذخیره شوند
-            if ($icon === '' || $name === '' || $url === '') {
-                continue;
-            }
-
-            $socials[] = [
-                'icon' => $icon,
-                'name' => $name,
-                'url'  => $url,
-            ];
-        }
-
-        return $socials;
-    }
-
-    /**
-     * بارگذاری فایل های مورد نیاز پنل
-     */
-    public function enqueue_assets($hook)
-    {
-        if ($hook !== 'appearance_page_' . self::PAGE_SLUG) {
-            return;
-        }
-
-        // کتابخانه رسانه وردپرس
-        wp_enqueue_media();
-
-        wp_enqueue_script(
-            'cy-theme-settings',
-            get_theme_file_uri('/assets/js/theme-settings.js'),
-            ['jquery'],
-            '1.0.0',
-            true
-        );
-    }
-
-    /**
-     * آدرس تب ها
-     */
-    private function tab_url($tab)
-    {
-        return add_query_arg(
-            [
-                'page' => self::PAGE_SLUG,
-                'tab'  => $tab,
+            'options'     => [
+                'url' => false,
             ],
-            admin_url('themes.php')
-        );
+
+            'query_args'  => [
+                'type' => 'image',
+            ],
+
+            'preview_size' => 'medium',
+
+            'text' => [
+                'add_upload_file_text' => 'انتخاب لوگو',
+            ],
+
+        ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | تب تنظیمات شبکه های اجتماعی
+        |--------------------------------------------------------------------------
+        */
+
+        $social = new_cmb2_box([
+
+            'id'           => 'cy_theme_social_page',
+            'title'        => 'تنظیمات شبکه های اجتماعی',
+            'menu_title'   => 'تنظیمات شبکه های اجتماعی',
+
+            'object_types' => ['options-page'],
+
+            'option_key'   => self::SOCIAL_OPTION,
+
+            'parent_slug'  => self::GENERAL_OPTION,
+
+            'capability'   => 'edit_theme_options',
+
+            'tab_group'    => self::TAB_GROUP,
+            'tab_title'    => 'شبکه های اجتماعی',
+
+            'display_cb'   => [$this, 'display_options_with_tabs'],
+
+            'save_button' => 'ذخیره تنظیمات',
+
+        ]);
+
+        // گروه تکرارشونده شبکه های اجتماعی
+        $social_group = $social->add_field([
+
+            'id'          => 'social_links',
+
+            'type'        => 'group',
+
+            'description' => 'شبکه های اجتماعی مورد نظر خود را اضافه کنید.',
+
+            'options'     => [
+
+                'group_title'    => 'شبکه اجتماعی {#}',
+
+                'add_button'     => 'افزودن شبکه اجتماعی',
+
+                'remove_button'  => 'حذف شبکه اجتماعی',
+
+                'sortable'       => true,
+
+                'closed'         => false,
+
+                'remove_confirm' => 'آیا از حذف این شبکه اجتماعی اطمینان دارید؟',
+
+            ],
+
+        ]);
+
+        // کلاس آیکون
+        $social->add_group_field($social_group, [
+
+            'name' => 'کلاس آیکون',
+
+            'desc' => 'مثال: fab fa-instagram',
+
+            'id'   => 'icon_class',
+
+            'type' => 'text',
+
+        ]);
+
+        // نام شبکه اجتماعی
+        $social->add_group_field($social_group, [
+
+            'name' => 'نام شبکه اجتماعی',
+
+            'id'   => 'name',
+
+            'type' => 'text',
+
+        ]);
+
+        // لینک شبکه اجتماعی
+        $social->add_group_field($social_group, [
+
+            'name' => 'لینک شبکه اجتماعی',
+
+            'id'   => 'url',
+
+            'type' => 'text_url',
+
+        ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | تب تنظیمات تماس با ما
+        |--------------------------------------------------------------------------
+        */
+
+        $contact = new_cmb2_box([
+
+            'id'           => 'cy_theme_contact_page',
+            'title'        => 'تنظیمات صفحه تماس با ما',
+            'menu_title'   => 'تنظیمات تماس با ما',
+
+            'object_types' => ['options-page'],
+
+            'option_key'   => self::CONTACT_OPTION,
+
+            'parent_slug'  => self::GENERAL_OPTION,
+
+            'capability'   => 'edit_theme_options',
+
+            'tab_group'    => self::TAB_GROUP,
+            'tab_title'    => 'تماس با ما',
+
+            'display_cb'   => [$this, 'display_options_with_tabs'],
+
+            'save_button' => 'ذخیره تنظیمات',
+
+        ]);
+
+        // آدرس
+        $contact->add_field([
+
+            'name' => 'آدرس',
+
+            'id'   => 'address',
+
+            'type' => 'textarea',
+
+        ]);
+
+        // ایمیل
+        $contact->add_field([
+
+            'name' => 'آدرس ایمیل',
+
+            'id'   => 'email',
+
+            'type' => 'text_email',
+
+        ]);
+
+        // تلفن ثابت
+        $contact->add_field([
+
+            'name' => 'تلفن ثابت',
+
+            'desc' => 'مثال: 02112345678',
+
+            'id'   => 'phone',
+
+            'type' => 'text',
+
+        ]);
+
+        // موبایل
+        $contact->add_field([
+
+            'name' => 'شماره موبایل',
+
+            'desc' => 'مثال: 09123456789',
+
+            'id'   => 'mobile',
+
+            'type' => 'text',
+
+        ]);
     }
 
     /**
-     * نمایش صفحه تنظیمات
+     * نمایش تب های تنظیمات
      */
-    public function render_page()
+    public function display_options_with_tabs($cmb_options)
     {
-        if (!current_user_can('edit_theme_options')) {
-            wp_die('شما اجازه دسترسی به این بخش را ندارید.');
-        }
+        $tabs = $this->get_options_tabs($cmb_options);
 
-        $tab = isset($_GET['tab'])
-            ? sanitize_key(wp_unslash($_GET['tab']))
-            : 'general';
-
-        if (!in_array($tab, ['general', 'social'], true)) {
-            $tab = 'general';
-        }
-
-        $general = get_option(self::GENERAL_OPTION, []);
-        $socials = get_option(self::SOCIAL_OPTION, []);
-
-        $logo_id = absint($general['logo_id'] ?? 0);
-
-        $logo_url = $logo_id
-            ? wp_get_attachment_image_url($logo_id, 'full')
+        $current_page = isset($_GET['page'])
+            ? sanitize_key(wp_unslash($_GET['page']))
             : '';
-
-        if (!is_array($socials)) {
-            $socials = [];
-        }
 
 ?>
 
-        <div class="wrap">
+        <div class="wrap cmb2-options-page">
 
             <h1>تنظیمات قالب کدیاد</h1>
 
             <h2 class="nav-tab-wrapper">
 
-                <a href="<?php echo esc_url($this->tab_url('general')); ?>"
-                    class="nav-tab <?php echo $tab === 'general' ? 'nav-tab-active' : ''; ?>">
-                    تنظیمات عمومی
-                </a>
+                <?php foreach ($tabs as $option_key => $tab_title) : ?>
 
-                <a href="<?php echo esc_url($this->tab_url('social')); ?>"
-                    class="nav-tab <?php echo $tab === 'social' ? 'nav-tab-active' : ''; ?>">
-                    تنظیمات شبکه های مجازی
-                </a>
+                    <a class="nav-tab <?php echo $current_page === $option_key ? 'nav-tab-active' : ''; ?>"
+                        href="<?php echo esc_url(menu_page_url($option_key, false)); ?>">
+                        <?php echo esc_html($tab_title); ?>
+                    </a>
+
+                <?php endforeach; ?>
 
             </h2>
 
-            <?php settings_errors(); ?>
+            <form class="cmb-form" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="POST"
+                id="<?php echo esc_attr($cmb_options->cmb->cmb_id); ?>" enctype="multipart/form-data">
 
-            <?php if ($tab === 'general') : ?>
+                <input type="hidden" name="action" value="<?php echo esc_attr($cmb_options->option_key); ?>">
 
-                <?php $this->render_general_tab($logo_id, $logo_url); ?>
+                <?php $cmb_options->options_page_metabox(); ?>
 
-            <?php elseif ($tab === 'social') : ?>
+                <?php
+                submit_button(
+                    esc_attr($cmb_options->cmb->prop('save_button')),
+                    'primary',
+                    'submit-cmb'
+                );
+                ?>
 
-                <?php $this->render_social_tab($socials); ?>
-
-            <?php endif; ?>
-
-        </div>
-
-    <?php
-    }
-
-    /**
-     * تب تنظیمات عمومی
-     */
-    private function render_general_tab($logo_id, $logo_url)
-    {
-    ?>
-
-        <form method="post" action="options.php">
-
-            <?php settings_fields(self::GENERAL_GROUP); ?>
-
-            <table class="form-table">
-
-                <tbody>
-
-                    <tr>
-                        <th scope="row">
-                            <label>لوگوی قالب</label>
-                        </th>
-
-                        <td>
-
-                            <div id="cy-theme-logo-preview" style="margin-bottom:15px;">
-
-                                <?php if ($logo_url) : ?>
-
-                                    <img src="<?php echo esc_url($logo_url); ?>" alt="لوگوی قالب"
-                                        style="max-width:250px;max-height:150px;object-fit:contain;">
-
-                                <?php else : ?>
-
-                                    <span>هنوز لوگویی انتخاب نشده است.</span>
-
-                                <?php endif; ?>
-
-                            </div>
-
-                            <input type="hidden" id="cy-theme-logo-id"
-                                name="<?php echo esc_attr(self::GENERAL_OPTION); ?>[logo_id]"
-                                value="<?php echo esc_attr($logo_id); ?>">
-
-                            <button type="button" class="button button-primary" id="cy-select-logo">
-                                انتخاب لوگو
-                            </button>
-
-                            <button type="button" class="button" id="cy-remove-logo">
-                                حذف لوگو
-                            </button>
-
-                            <p class="description">
-                                لوگوی اصلی قالب را از کتابخانه رسانه وردپرس انتخاب کنید.
-                            </p>
-
-                        </td>
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-            <?php submit_button('ذخیره تنظیمات عمومی'); ?>
-
-        </form>
-
-    <?php
-    }
-
-    /**
-     * نمایش یک ردیف شبکه اجتماعی
-     */
-    private function render_social_row($index, $social = [])
-    {
-        $icon = $social['icon'] ?? '';
-        $name = $social['name'] ?? '';
-        $url  = $social['url'] ?? '';
-
-    ?>
-
-        <div class="cy-social-row">
-
-            <div>
-                <label>کلاس آیکون</label>
-
-                <input type="text" class="regular-text"
-                    name="<?php echo esc_attr(self::SOCIAL_OPTION); ?>[<?php echo esc_attr($index); ?>][icon]"
-                    value="<?php echo esc_attr($icon); ?>" placeholder="fab fa-instagram">
-            </div>
-
-            <div>
-                <label>نام شبکه اجتماعی</label>
-
-                <input type="text" class="regular-text"
-                    name="<?php echo esc_attr(self::SOCIAL_OPTION); ?>[<?php echo esc_attr($index); ?>][name]"
-                    value="<?php echo esc_attr($name); ?>" placeholder="اینستاگرام">
-            </div>
-
-            <div>
-                <label>لینک شبکه اجتماعی</label>
-
-                <input type="url" class="regular-text"
-                    name="<?php echo esc_attr(self::SOCIAL_OPTION); ?>[<?php echo esc_attr($index); ?>][url]"
-                    value="<?php echo esc_attr($url); ?>" placeholder="https://instagram.com/...">
-            </div>
-
-            <div>
-                <button type="button" class="button button-link-delete cy-remove-social">
-                    حذف
-                </button>
-            </div>
+            </form>
 
         </div>
-
-    <?php
-    }
-
-    /**
-     * تب تنظیمات شبکه های اجتماعی
-     */
-    private function render_social_tab($socials)
-    {
-        $next_index = empty($socials)
-            ? 0
-            : max(array_keys($socials)) + 1;
-
-    ?>
-
-        <form method="post" action="options.php">
-
-            <?php settings_fields(self::SOCIAL_GROUP); ?>
-
-            <h2>شبکه های اجتماعی</h2>
-
-            <p>
-                کلاس آیکون، نام و لینک هر شبکه اجتماعی را وارد کنید.
-                برای کلاس آیکون می‌توانید از کلاس‌های Font Awesome یا آیکون‌های قالب استفاده کنید.
-            </p>
-
-            <div id="cy-social-rows" data-next-index="<?php echo esc_attr($next_index); ?>">
-
-                <?php if (!empty($socials)) : ?>
-
-                    <?php foreach ($socials as $index => $social) : ?>
-
-                        <?php $this->render_social_row($index, $social); ?>
-
-                    <?php endforeach; ?>
-
-                <?php else : ?>
-
-                    <?php $this->render_social_row(0); ?>
-
-                <?php endif; ?>
-
-            </div>
-
-            <button type="button" class="button" id="cy-add-social">
-                + افزودن شبکه اجتماعی
-            </button>
-
-            <hr>
-
-            <?php submit_button('ذخیره شبکه های اجتماعی'); ?>
-
-        </form>
-
-        <!-- الگوی ساخت ردیف جدید -->
-        <script type="text/template" id="cy-social-row-template">
-
-            <?php $this->render_social_row('__INDEX__'); ?>
-
-        </script>
 
 <?php
+    }
+
+    /**
+     * دریافت لیست تب ها
+     */
+    private function get_options_tabs($cmb_options)
+    {
+        $tab_group = $cmb_options->cmb->prop('tab_group');
+
+        $tabs = [];
+
+        foreach (CMB2_Boxes::get_all() as $cmb) {
+
+            if ($tab_group !== $cmb->prop('tab_group')) {
+                continue;
+            }
+
+            $page_keys = $cmb->options_page_keys();
+
+            if (empty($page_keys)) {
+                continue;
+            }
+
+            $option_key = $page_keys[0];
+
+            $tabs[$option_key] = $cmb->prop('tab_title')
+                ?: $cmb->prop('title');
+        }
+
+        return $tabs;
     }
 }
 

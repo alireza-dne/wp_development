@@ -18,7 +18,7 @@ $lastWeekPosts = new WP_Query($args);
 
 
 // echo '<pre>';
-// var_dump($lastWeekPosts);
+// var_dump($lastWeekPosts->posts);
 // echo '</pre>';
 
 ?>
@@ -33,7 +33,7 @@ $lastWeekPosts = new WP_Query($args);
                 <div class="col-70">
                     <div class="section-title-wrap mb-30">
                         <div class="section-title">
-                            <h2 class="title">هفتگی بهترین اخبار</h2>
+                            <h2 class="title"> بهترین اخبار هفتگی</h2>
                         </div>
                         <div class="view-all-btn">
                             <a href="blog.html" class="link-btn">مشاهده همه

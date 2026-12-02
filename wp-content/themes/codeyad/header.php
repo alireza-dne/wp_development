@@ -1,3 +1,13 @@
+<?php
+$contact = get_option('cy_theme_contact', []);
+
+$address = $contact['address'] ?? '';
+$email   = $contact['email'] ?? '';
+$phone   = $contact['phone'] ?? '';
+$mobile  = $contact['mobile'] ?? '';
+
+?>
+
 <!doctype html>
 <html class="no-js" lang="fa">
 
@@ -49,6 +59,8 @@
     </button>
     <!-- Scroll-top-end-->
 
+
+
     <!-- header-area -->
     <header class="header-style-three">
         <div id="header-fixed-height"></div>
@@ -66,17 +78,25 @@
                             </div>
                             <div class="header-top-social">
                                 <ul class="list-wrap">
-                                    <?php
 
-                                    $socials = get_option('cy_theme_socials', []);
+                                    <?php
+                                    $social_options = get_option('cy_theme_socials', []);
+                                    $socials = $social_options['social_links'] ?? [];
                                     if (!empty($socials)) :
                                         foreach ($socials as $social) :
+                                            $icon = $social['icon_class'] ?? '';
+                                            $name = $social['name'] ?? '';
+                                            $url  = $social['url'] ?? '';
+                                            if (empty($icon) || empty($name) || empty($url)) {
+                                                continue;
+                                            }
+
                                     ?>
                                             <li>
-                                                <a href="<?php echo esc_url($social['url']); ?>" target="_blank"
+                                                <a href="<?php echo esc_url($url); ?>" target="_blank"
                                                     rel="noopener noreferrer">
+                                                    <i class="<?php echo esc_attr($icon); ?>"></i>
 
-                                                    <i class="<?php echo esc_attr($social['icon']); ?>"></i>
                                                 </a>
                                             </li>
                                     <?php
@@ -101,6 +121,8 @@
                 </div>
             </div>
         </div>
+
+
         <div id="sticky-header" class="menu-area menu-style-three">
             <div class="container">
                 <div class="row">
@@ -120,7 +142,9 @@
                                             src="<?= esc_url(wp_get_attachment_image_url(get_option('cy_theme_general')['logo_id'] ?? 0, 'full') ?: ASSET . 'zaira/assets/img/logo/w_logo.png') ?>"
                                             alt="logo"></a>
                                 </div>
-                                <div class="navbar-wrap main-menu d-none d-lg-flex">
+
+
+                                <!-- <div class="navbar-wrap main-menu d-none d-lg-flex">
                                     <ul class="navigation">
                                         <li class="active menu-item-has-children"><a href="index-3.html#">خانه</a>
                                             <ul class="sub-menu">
@@ -154,7 +178,18 @@
                                         </li>
                                         <li><a href="contact.html">تماس با ما</a></li>
                                     </ul>
-                                </div>
+                                </div> -->
+
+                                <?php
+                                wp_nav_menu([
+                                    'theme_location' => 'header',
+                                    'menu' => 'main header',
+                                    'menu_class' => 'navigation',
+                                    'container_class' => 'navbar-wrap main-menu d-none d-lg-flex',
+                                ]);
+                                ?>
+
+
                                 <div class="header-action d-none d-md-block">
                                     <ul class="list-wrap">
                                         <li class="header-wishlist">
@@ -198,11 +233,31 @@
                                 </div>
                                 <div class="social-links">
                                     <ul class="clearfix list-wrap">
-                                        <li><a href="index-3.html#"><i class="fab fa-facebook-f"></i></a></li>
-                                        <li><a href="index-3.html#"><i class="fab fa-twitter"></i></a></li>
-                                        <li><a href="index-3.html#"><i class="fab fa-instagram"></i></a></li>
-                                        <li><a href="index-3.html#"><i class="fab fa-linkedin-in"></i></a></li>
-                                        <li><a href="index-3.html#"><i class="fab fa-youtube"></i></a></li>
+                                        <?php
+                                        $social_options = get_option('cy_theme_socials', []);
+                                        $socials = $social_options['social_links'] ?? [];
+                                        if (!empty($socials)) :
+                                            foreach ($socials as $social) :
+                                                $icon = $social['icon_class'] ?? '';
+                                                $name = $social['name'] ?? '';
+                                                $url  = $social['url'] ?? '';
+                                                if (empty($icon) || empty($name) || empty($url)) {
+                                                    continue;
+                                                }
+
+                                        ?>
+                                                <li>
+                                                    <a href="<?php echo esc_url($url); ?>" target="_blank"
+                                                        rel="noopener noreferrer">
+                                                        <i class="<?php echo esc_attr($icon); ?>"></i>
+
+                                                    </a>
+                                                </li>
+                                        <?php
+                                            endforeach;
+                                        endif;
+
+                                        ?>
                                     </ul>
                                 </div>
                             </nav>
@@ -251,16 +306,41 @@
                 <div class="offCanvas-contact">
                     <h4 class="title">در تماس باشید</h4>
                     <ul class="offCanvas-contact-list list-wrap">
-                        <li><i class="fas fa-envelope-open"></i><a href="mailto:info@webmail.com">info@webmail.com</a>
+                        <li><i class="fas fa-envelope-open"></i>
+                            <a href="mailto:<?php echo esc_attr($email); ?>">
+                                <?php echo esc_html($email); ?>
+                            </a>
                         </li>
-                        <li><i class="fas fa-phone"></i><a href="tel:88899988877">888 999 888 77</a></li>
-                        <li><i class="fas fa-map-marker-alt"></i> 12/A, اخبار, ان وای سی</li>
+                        <li><i class="fas fa-phone"></i><a href="tel:<?php echo esc_attr($phone); ?>">
+                                <?php echo esc_html($phone); ?>
+                            </a></li>
+                        <li><i class="fas fa-map-marker-alt"></i><?php echo nl2br(esc_html($address)); ?></li>
                     </ul>
                     <ul class="offCanvas-social list-wrap">
-                        <li><a href="index-3.html#"><i class="fab fa-facebook-f"></i></a></li>
-                        <li><a href="index-3.html#"><i class="fab fa-twitter"></i></a></li>
-                        <li><a href="index-3.html#"><i class="fab fa-linkedin-in"></i></a></li>
-                        <li><a href="index-3.html#"><i class="fab fa-youtube"></i></a></li>
+                        <?php
+                        $social_options = get_option('cy_theme_socials', []);
+                        $socials = $social_options['social_links'] ?? [];
+                        if (!empty($socials)) :
+                            foreach ($socials as $social) :
+                                $icon = $social['icon_class'] ?? '';
+                                $name = $social['name'] ?? '';
+                                $url  = $social['url'] ?? '';
+                                if (empty($icon) || empty($name) || empty($url)) {
+                                    continue;
+                                }
+
+                        ?>
+                                <li>
+                                    <a href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer">
+                                        <i class="<?php echo esc_attr($icon); ?>"></i>
+
+                                    </a>
+                                </li>
+                        <?php
+                            endforeach;
+                        endif;
+
+                        ?>
                     </ul>
                 </div>
             </div>
